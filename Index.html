@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="אימון עפר">
+<title>אימון עפר</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;900&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0f1117;
+  --surface: #171a23;
+  --surface2: #1e2230;
+  --border: #2a2f42;
+  --border2: #353c55;
+  --text: #eaecf4;
+  --text2: #8892aa;
+  --text3: #4a5270;
+  --accent: #4fc3a1;
+  --accent-dim: rgba(79,195,161,0.12);
+  --accent-border: rgba(79,195,161,0.3);
+  --warn: #f0a040;
+  --warn-dim: rgba(240,160,64,0.12);
+  --danger: #e05c5c;
+  --success: #4fc3a1;
+  --info: #5b9cf6;
+  --info-dim: rgba(91,156,246,0.12);
+  --radius: 12px;
+  --radius-sm: 8px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Heebo', sans-serif;
+  height: 100%;
+  overflow: hidden;
+}
+
+#app {
+  max-width: 430px;
+  margin: 0 auto;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+}
+
+.screen { display: none; flex-direction: column; height: 100%; overflow: hidden; }
+.screen.active { display: flex; }
+
+.scroll-area { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+
+/* ── TOPBAR ── */
+.topbar {
+  display: flex; align-items: center; gap: 10px;
+  padding: 14px 16px 12px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.back-btn {
+  background: none; border: none; cursor: pointer;
+  color: var(--text2); font-size: 22px; padding: 0;
+  display: flex; align-items: center; line-height: 1;
+}
+.topbar-info { flex: 1; }
+.topbar-title { font-size: 15px; font-weight: 700; color: var(--text); }
+.topbar-sub { font-size: 11px; color: var(--text2); margin-top: 1px; }
+.topbar-right { font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--accent); }
+
+/* ── HOME HEADER ── */
+.home-header {
+  background: linear-gradient(160deg, #131826 0%, #0f1117 100%);
+  padding: 24px 20px 20px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.home-greeting { font-size: 13px; color: var(--text2); margin-bottom: 4px; font-family: 'IBM Plex Mono', monospace; }
+.home-title { font-size: 26px; font-weight: 900; color: var(--text); letter-spacing: -0.5px; }
+.home-sub { font-size: 13px; color: var(--text2); margin-top: 4px; }
+
+/* ── WEEK GRID ── */
+.week-strip {
+  display: flex; gap: 6px;
+  padding: 16px 20px 12px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.week-strip::-webkit-scrollbar { display: none; }
+.day-pip { display: flex; flex-direction: column; align-items: center; gap: 5px; flex-shrink: 0; }
+.day-pip-label { font-size: 10px; color: var(--text3); font-family: 'IBM Plex Mono', monospace; }
+.day-pip-circle {
+  width: 34px; height: 34px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 700;
+  background: var(--surface2); color: var(--text3);
+  border: 1px solid var(--border);
+}
+.day-pip-circle.workout { background: var(--accent-dim); color: var(--accent); border-color: var(--accent-border); cursor: pointer; }
+.day-pip-circle.today { border: 2px solid var(--accent); }
+
+/* ── REST SETTING ── */
+.rest-box {
+  margin: 16px 20px 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display: flex; align-items: center; gap: 12px;
+}
+.rest-box-icon { color: var(--accent); font-size: 20px; flex-shrink: 0; }
+.rest-box-info { flex: 1; }
+.rest-box-label { font-size: 12px; color: var(--text2); }
+.rest-box-val { font-size: 16px; font-weight: 700; color: var(--text); font-family: 'IBM Plex Mono', monospace; }
+.rest-controls { display: flex; align-items: center; gap: 8px; }
+.rest-btn {
+  width: 30px; height: 30px; border-radius: 50%;
+  background: var(--surface2); border: 1px solid var(--border2);
+  color: var(--text); font-size: 18px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; line-height: 1;
+}
+
+/* ── SECTION LABEL ── */
+.sec-label {
+  padding: 16px 20px 8px;
+  font-size: 11px; font-weight: 700; letter-spacing: 1.5px;
+  color: var(--text3); text-transform: uppercase;
+  font-family: 'IBM Plex Mono', monospace;
+}
+
+/* ── WORKOUT CARDS ── */
+.wcard {
+  margin: 0 20px 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  display: flex; align-items: center; gap: 14px;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+  active-scale: 0.98;
+}
+.wcard:active { background: var(--surface2); }
+.wcard-icon {
+  width: 44px; height: 44px; border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; flex-shrink: 0;
+}
+.wcard-icon.a { background: var(--info-dim); color: var(--info); }
+.wcard-icon.b { background: var(--accent-dim); color: var(--accent); }
+.wcard-icon.c { background: var(--warn-dim); color: var(--warn); }
+.wcard-body { flex: 1; }
+.wcard-name { font-size: 14px; font-weight: 700; color: var(--text); }
+.wcard-focus { font-size: 12px; color: var(--text2); margin-top: 2px; }
+.wcard-meta { font-size: 11px; color: var(--text3); margin-top: 5px; display: flex; gap: 10px; }
+.wcard-arrow { color: var(--text3); font-size: 18px; }
+
+/* ── HISTORY CARD ── */
+.history-strip {
+  margin: 0 20px 20px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+}
+.history-title { font-size: 11px; color: var(--text3); font-family: 'IBM Plex Mono', monospace; margin-bottom: 8px; }
+.history-row { display: flex; align-items: center; gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--border); }
+.history-row:last-child { border-bottom: none; }
+.history-badge { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 20px; }
+.badge-a { background: var(--info-dim); color: var(--info); }
+.badge-b { background: var(--accent-dim); color: var(--accent); }
+.badge-c { background: var(--warn-dim); color: var(--warn); }
+.history-date { font-size: 12px; color: var(--text2); flex: 1; }
+.history-stats { font-size: 11px; color: var(--text3); font-family: 'IBM Plex Mono', monospace; }
+
+/* ── PROGRESS BAR ── */
+.pbar-wrap { height: 3px; background: var(--surface2); flex-shrink: 0; }
+.pbar-fill { height: 3px; background: var(--accent); transition: width 0.4s; }
+
+/* ── PHASE HEADER ── */
+.phase-hdr {
+  padding: 8px 20px 6px;
+  font-size: 10px; font-weight: 700; letter-spacing: 1.5px;
+  color: var(--text3); text-transform: uppercase;
+  font-family: 'IBM Plex Mono', monospace;
+  background: var(--surface2);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+/* ── EXERCISE ROW ── */
+.ex-row {
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border);
+  transition: opacity 0.3s;
+}
+.ex-row.done-all { opacity: 0.38; }
+.ex-he { font-size: 14px; font-weight: 700; color: var(--text); }
+.ex-en { font-size: 11px; color: var(--text3); margin-top: 1px; font-style: italic; }
+.ex-detail { font-size: 12px; color: var(--text2); margin-top: 4px; }
+.ex-note { font-size: 11px; color: var(--warn); margin-top: 4px; }
+
+.sets-area { margin-top: 10px; display: flex; flex-direction: column; gap: 7px; }
+.set-line { display: flex; align-items: center; gap: 8px; }
+.set-lbl { font-size: 11px; color: var(--text3); font-family: 'IBM Plex Mono', monospace; width: 36px; flex-shrink: 0; }
+.weight-wrap { display: flex; align-items: center; gap: 3px; flex: 1; }
+.weight-input {
+  width: 64px; height: 32px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border2);
+  background: var(--surface2);
+  color: var(--text); font-size: 13px;
+  text-align: center; padding: 0 6px;
+  font-family: 'IBM Plex Mono', monospace;
+}
+.weight-input:focus { outline: none; border-color: var(--accent); }
+.weight-unit { font-size: 10px; color: var(--text3); }
+.spacer { flex: 1; }
+.set-check {
+  width: 32px; height: 32px; border-radius: 50%;
+  border: 1.5px solid var(--border2);
+  background: var(--surface2);
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 700; color: var(--text3);
+  flex-shrink: 0; transition: all 0.15s;
+}
+.set-check.next { border-color: var(--info); color: var(--info); }
+.set-check.done { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); }
+
+/* ── STICKY BOTTOM ── */
+.sticky-bot {
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  padding: 12px 20px;
+  flex-shrink: 0;
+}
+.prog-txt { font-size: 12px; color: var(--text2); text-align: center; margin-bottom: 10px; }
+.btn-main {
+  display: block; width: 100%; padding: 14px;
+  border-radius: var(--radius); background: var(--accent);
+  color: #0a1a14; border: none; cursor: pointer;
+  font-size: 15px; font-weight: 900; text-align: center;
+  font-family: 'Heebo', sans-serif; letter-spacing: 0.3px;
+  transition: opacity 0.15s;
+}
+.btn-main:active { opacity: 0.85; }
+.btn-ghost {
+  display: block; width: 100%; padding: 12px;
+  border-radius: var(--radius); background: none;
+  color: var(--text2); border: 1px solid var(--border2);
+  cursor: pointer; font-size: 14px; text-align: center;
+  font-family: 'Heebo', sans-serif; margin-top: 8px;
+}
+
+/* ── TIMER OVERLAY ── */
+.timer-overlay {
+  display: none; position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: var(--bg);
+  z-index: 50;
+  flex-direction: column; align-items: center; justify-content: center;
+  gap: 14px;
+}
+.timer-overlay.show { display: flex; }
+.timer-lbl { font-size: 13px; color: var(--text2); letter-spacing: 1px; font-family: 'IBM Plex Mono', monospace; }
+.timer-circle { position: relative; width: 200px; height: 200px; }
+.timer-circle svg { position: absolute; top: 0; left: 0; transform: rotate(-90deg); }
+.timer-num {
+  position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 56px; font-weight: 900;
+  color: var(--text); font-family: 'IBM Plex Mono', monospace;
+}
+.timer-ex-name { font-size: 16px; font-weight: 700; color: var(--text); text-align: center; padding: 0 24px; }
+.timer-next { font-size: 12px; color: var(--text2); }
+.timer-btns { display: flex; gap: 10px; margin-top: 8px; }
+.tbtn {
+  padding: 11px 22px; border-radius: var(--radius-sm);
+  border: 1px solid var(--border2); background: var(--surface);
+  cursor: pointer; font-size: 14px; color: var(--text);
+  font-family: 'Heebo', sans-serif;
+}
+.tbtn.skip {
+  background: var(--accent); color: #0a1a14;
+  border-color: transparent; font-weight: 700;
+}
+
+/* ── COMPLETE SCREEN ── */
+.complete-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 32px 24px; text-align: center; gap: 10px; }
+.complete-icon { font-size: 64px; margin-bottom: 8px; }
+.complete-title { font-size: 28px; font-weight: 900; color: var(--text); }
+.complete-sub { font-size: 14px; color: var(--text2); line-height: 1.6; }
+.complete-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; margin-top: 16px; }
+.cstat { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 14px; text-align: center; }
+.cstat-val { font-size: 26px; font-weight: 900; color: var(--accent); font-family: 'IBM Plex Mono', monospace; }
+.cstat-lbl { font-size: 11px; color: var(--text2); margin-top: 3px; }
+
+/* ── SCROLLBAR ── */
+.scroll-area::-webkit-scrollbar { width: 2px; }
+.scroll-area::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- ══ HOME ══ -->
+<div class="screen active" id="screen-home">
+  <div class="home-header">
+    <div class="home-greeting">// תכנית שיקומית 12 שבועות</div>
+    <div class="home-title">שלום עפר 💪</div>
+    <div class="home-sub" id="home-date"></div>
+  </div>
+
+  <div class="scroll-area">
+    <div class="week-strip" id="week-strip"></div>
+
+    <div class="rest-box">
+      <div class="rest-box-icon">⏱</div>
+      <div class="rest-box-info">
+        <div class="rest-box-label">מנוחה בין סטים</div>
+        <div class="rest-box-val" id="rest-disp">90 שנ'</div>
+      </div>
+      <div class="rest-controls">
+        <button class="rest-btn" onclick="changeRest(-15)">−</button>
+        <button class="rest-btn" onclick="changeRest(15)">+</button>
+      </div>
+    </div>
+
+    <div class="sec-label">בחר אימון</div>
+
+    <div class="wcard" onclick="openWorkout('A')">
+      <div class="wcard-icon a">🔵</div>
+      <div class="wcard-body">
+        <div class="wcard-name">אימון A – גב, ליבה ויציבה</div>
+        <div class="wcard-focus">Back, Core & Posture</div>
+        <div class="wcard-meta"><span>14 תרגילים</span><span>~55 דק'</span></div>
+      </div>
+      <div class="wcard-arrow">›</div>
+    </div>
+
+    <div class="wcard" onclick="openWorkout('B')">
+      <div class="wcard-icon b">🟢</div>
+      <div class="wcard-body">
+        <div class="wcard-name">אימון B – רגליים, ישבן וליבה</div>
+        <div class="wcard-focus">Legs, Glutes & Core</div>
+        <div class="wcard-meta"><span>12 תרגילים</span><span>~55 דק'</span></div>
+      </div>
+      <div class="wcard-arrow">›</div>
+    </div>
+
+    <div class="wcard" onclick="openWorkout('C')">
+      <div class="wcard-icon c">🟡</div>
+      <div class="wcard-body">
+        <div class="wcard-name">אימון C – חזה, כתפיים וידיים</div>
+        <div class="wcard-focus">Chest, Shoulders & Arms</div>
+        <div class="wcard-meta"><span>13 תרגילים</span><span>~55 דק'</span></div>
+      </div>
+      <div class="wcard-arrow">›</div>
+    </div>
+
+    <div id="history-wrap"></div>
+    <div style="height:24px"></div>
+  </div>
+</div>
+
+<!-- ══ WORKOUT ══ -->
+<div class="screen" id="screen-workout" style="position:relative;">
+  <div class="pbar-wrap"><div class="pbar-fill" id="pbar" style="width:0%"></div></div>
+  <div class="topbar">
+    <button class="back-btn" onclick="goHome()">‹</button>
+    <div class="topbar-info">
+      <div class="topbar-title" id="w-title"></div>
+      <div class="topbar-sub" id="w-sub"></div>
+    </div>
+    <div class="topbar-right" id="w-pct">0%</div>
+  </div>
+  <div class="scroll-area" id="ex-list"></div>
+  <div class="sticky-bot">
+    <div class="prog-txt" id="prog-txt"></div>
+    <button class="btn-main" onclick="finishWorkout()">סיים אימון ✓</button>
+    <button class="btn-ghost" onclick="goHome()">המשך מאוחר יותר</button>
+  </div>
+
+  <!-- TIMER -->
+  <div class="timer-overlay" id="timer-overlay">
+    <div class="timer-lbl">מנוחה פעילה</div>
+    <div class="timer-circle">
+      <svg width="200" height="200">
+        <circle cx="100" cy="100" r="88" fill="none" stroke="#2a2f42" stroke-width="8"/>
+        <circle id="timer-arc" cx="100" cy="100" r="88" fill="none" stroke="#4fc3a1" stroke-width="8"
+          stroke-dasharray="553" stroke-dashoffset="0" stroke-linecap="round" style="transition:stroke-dashoffset 0.9s linear;"/>
+      </svg>
+      <div class="timer-num" id="timer-num">90</div>
+    </div>
+    <div class="timer-ex-name" id="t-ex-name"></div>
+    <div class="timer-next" id="t-next"></div>
+    <div class="timer-btns">
+      <button class="tbtn" onclick="addTime(15)">+15 שנ'</button>
+      <button class="tbtn skip" onclick="skipTimer()">דלג ›</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ COMPLETE ══ -->
+<div class="screen" id="screen-complete">
+  <div class="complete-wrap">
+    <div class="complete-icon">🏆</div>
+    <div class="complete-title">כל הכבוד!</div>
+    <div class="complete-sub" id="c-msg"></div>
+    <div class="complete-grid" id="c-stats"></div>
+  </div>
+  <div style="padding:0 20px 32px;">
+    <button class="btn-main" onclick="goHome()">חזרה לתפריט ראשי</button>
+  </div>
+</div>
+
+</div>
+<script>
+const WORKOUTS={
+  A:{name:'אימון A – גב, ליבה ויציבה',sub:'Back, Core & Posture',color:'a',exercises:[
+    {phase:'חימום — 8 דקות',items:[
+      {he:'הליכה/אופניים קלה',en:'Light Cardio Warmup',sets:1,reps:"5 דק'",noW:true},
+      {he:'סיבובי כתפיים + מתיחת חזה',en:'Shoulder Circles + Chest Opener',sets:2,reps:'10 × כיוון',noW:true},
+      {he:'Cat-Cow – חתול פרה',en:'Cat-Cow Stretch',sets:2,reps:'10',noW:true},
+    ]},
+    {phase:'גב עליון ויציבה',items:[
+      {he:'משיכת כבל רחב לחזה',en:'Lat Pulldown (Machine)',sets:3,reps:'12–15',note:'⚠️ לא להמשיך עם כאב כתף'},
+      {he:'חתירה עם פולי נמוך',en:'Seated Cable Row',sets:3,reps:'12'},
+      {he:'חתירת דמבל חד-ידנית',en:'Single Arm Dumbbell Row',sets:3,reps:'10–12 × צד'},
+      {he:'Face Pull – כבל/גומי',en:'Face Pull with Cable or Band',sets:3,reps:'15',note:'⭐ קריטי ליציבה'},
+      {he:'כיווץ שכמות',en:'Scapular Retraction / Band Pull-Apart',sets:3,reps:'15–20'},
+      {he:'סופרמן',en:'Superman / Back Extension',sets:3,reps:'12'},
+    ]},
+    {phase:'ליבה',items:[
+      {he:'פלאנק קדמי',en:'Front Plank',sets:3,reps:"30–45 שנ'",noW:true},
+      {he:'פלאנק צדדי',en:'Side Plank',sets:2,reps:"25 שנ' × צד",noW:true},
+      {he:'גשר ישבן',en:'Glute Bridge',sets:3,reps:'15',noW:true},
+    ]},
+    {phase:'קירור — 5 דקות',items:[
+      {he:'מתיחת חזה בפינת קיר',en:'Doorway Chest Stretch',sets:2,reps:"30 שנ' × צד",noW:true},
+      {he:"מתיחת ילד",en:"Child's Pose",sets:1,reps:"60 שנ'",noW:true},
+    ]},
+  ]},
+  B:{name:'אימון B – רגליים, ישבן וליבה',sub:'Legs, Glutes & Core',color:'b',exercises:[
+    {phase:'חימום — 8 דקות',items:[
+      {he:'אופניים / אליפטי',en:'Bike / Elliptical Warmup',sets:1,reps:"5 דק'",noW:true},
+      {he:'מעגלי ירך + כורע קל',en:'Hip Circles + Bodyweight Squat',sets:2,reps:'10',noW:true},
+    ]},
+    {phase:'תרגילי עיקר',items:[
+      {he:'כורע סמיט',en:'Smith Machine Squat',sets:4,reps:'10–12'},
+      {he:'לגיסט ברגל',en:'Leg Press Machine',sets:3,reps:'12–15'},
+      {he:'הטיה רומנית',en:'Romanian Deadlift (RDL)',sets:3,reps:'10–12',note:'⚠️ גב ישר!'},
+      {he:'פשיטת ברך',en:'Leg Extension Machine',sets:3,reps:'15'},
+      {he:'כיווץ ירך',en:'Hip Abduction Machine',sets:3,reps:'15–20'},
+      {he:'עלייה על קופסא',en:'Step-Up with Dumbbell',sets:3,reps:'10 × רגל'},
+    ]},
+    {phase:'ליבה וגמישות',items:[
+      {he:'Dead Bug',en:'Dead Bug',sets:3,reps:'8 × צד',noW:true},
+      {he:'Bird Dog',en:'Bird Dog',sets:3,reps:'10 × צד',noW:true},
+    ]},
+    {phase:'קירור — 5 דקות',items:[
+      {he:'מתיחת ירך מרובעת',en:'Standing Quad Stretch',sets:2,reps:"30 שנ' × צד",noW:true},
+      {he:'מתיחת ישבן',en:'Pigeon Pose / Figure-4 Stretch',sets:2,reps:"45 שנ' × צד",noW:true},
+    ]},
+  ]},
+  C:{name:'אימון C – חזה, כתפיים וידיים',sub:'Chest, Shoulders & Arms',color:'c',exercises:[
+    {phase:'חימום כתף — 8 דקות',items:[
+      {he:'סיבובי זרועות',en:'Arm Circles Forward & Backward',sets:2,reps:'15 × כיוון',noW:true},
+      {he:'מניפה חיצונית – גומייה',en:'External Rotation with Band',sets:2,reps:'15 × צד',note:'⚠️ שיקום כתף – חובה!',noW:true},
+      {he:'Band Pull-Apart',en:'Band Pull-Apart',sets:2,reps:'20',noW:true},
+    ]},
+    {phase:'חזה',items:[
+      {he:'לחיצת חזה – מכונה',en:'Chest Press Machine',sets:3,reps:'12'},
+      {he:'לחיצת דמבל שוכב שטוח',en:'Dumbbell Bench Press (Flat)',sets:3,reps:'10–12',note:'⚠️ דמבל ולא מוט'},
+      {he:'פרפר מכונה',en:'Pec Deck / Chest Fly Machine',sets:3,reps:'12–15'},
+    ]},
+    {phase:'כתפיים — ללא לחיצה מעל ראש!',items:[
+      {he:'הרמת כתפיים צידית',en:'Lateral Raise',sets:3,reps:'15',note:'⚠️ עד גובה כתף בלבד'},
+      {he:'הרמה קדמית',en:'Front Raise – Cable / Dumbbell',sets:2,reps:'12 × צד'},
+      {he:'שריר אחורי כתף – כבל',en:'Rear Delt Fly / Cable Reverse Fly',sets:3,reps:'15',note:'⭐ קריטי ליציבה'},
+    ]},
+    {phase:'ידיים',items:[
+      {he:'כיווץ כפיפון',en:'Dumbbell Bicep Curl',sets:3,reps:'12'},
+      {he:'פשיטת טרייספ – כבל',en:'Tricep Cable Pushdown',sets:3,reps:'12–15'},
+    ]},
+    {phase:'קירור — 5 דקות',items:[
+      {he:'מתיחת כתף צולבת',en:'Cross-Body Shoulder Stretch',sets:2,reps:"30 שנ' × צד",noW:true},
+      {he:'הרחבת חזה ידיים מאחור',en:'Chest Opener Hands Behind Back',sets:2,reps:"30 שנ'",noW:true},
+    ]},
+  ]},
+};
+
+const LS={
+  get(k){try{return JSON.parse(localStorage.getItem(k));}catch{return null;}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch{}},
+};
+
+let restSec=LS.get('rest_sec')||90;
+let curWorkout=null,setStates=[],weightData=[],totalSets=0,doneSets=0,startTime=null;
+let timerIv=null,timerRem=0,timerTot=0;
+
+function fmt(sec){const m=Math.floor(sec/60),s=sec%60;return m>0?(s>0?`${m}:${String(s).padStart(2,'0')}`:`${m} דק'`):`${sec} שנ'`;}
+
+function changeRest(d){
+  restSec=Math.max(15,Math.min(300,restSec+d));
+  LS.set('rest_sec',restSec);
+  document.getElementById('rest-disp').textContent=fmt(restSec);
+}
+
+const DAY_HE=['א','ב','ג','ד','ה','ו','ש'];
+const WORKOUT_DAYS={0:'A',2:'B',4:'C'};
+const heDateFmt=new Intl.DateTimeFormat('he-IL',{weekday:'long',day:'numeric',month:'long'});
+
+function buildHome(){
+  document.getElementById('home-date').textContent=heDateFmt.format(new Date());
+  document.getElementById('rest-disp').textContent=fmt(restSec);
+
+  const strip=document.getElementById('week-strip');
+  strip.innerHTML='';
+  const today=new Date().getDay();
+  for(let i=0;i<7;i++){
+    const type=WORKOUT_DAYS[i];
+    const pip=document.createElement('div');pip.className='day-pip';
+    pip.innerHTML=`<div class="day-pip-label">${DAY_HE[i]}</div>
+      <div class="day-pip-circle${type?' workout':''}${i===today?' today':''}"
+        ${type?`onclick="openWorkout('${type}')" tabindex="0"`:''}>${type||'·'}</div>`;
+    strip.appendChild(pip);
+  }
+
+  const hist=LS.get('history')||[];
+  const wrap=document.getElementById('history-wrap');
+  if(hist.length){
+    const rows=hist.slice(-5).reverse().map(h=>`
+      <div class="history-row">
+        <span class="history-badge badge-${h.key.toLowerCase()}">${h.key}</span>
+        <span class="history-date">${h.date}</span>
+        <span class="history-stats">${h.sets} סטים · ${h.mins} דק'</span>
+      </div>`).join('');
+    wrap.innerHTML=`<div class="sec-label">היסטוריה</div>
+      <div class="history-strip"><div class="history-title">// אימונים אחרונים</div>${rows}</div>`;
+  } else { wrap.innerHTML=''; }
+}
+
+function openWorkout(key){
+  curWorkout=key;
+  const w=WORKOUTS[key];
+  document.getElementById('w-title').textContent=w.name;
+  document.getElementById('w-sub').textContent=w.sub;
+  setStates=[];weightData=[];totalSets=0;doneSets=0;startTime=Date.now();
+
+  const saved=LS.get('weights_'+key)||{};
+  const list=document.getElementById('ex-list');
+  list.innerHTML='';
+  let exIdx=0;
+
+  w.exercises.forEach(phase=>{
+    const ph=document.createElement('div');ph.className='phase-hdr';ph.textContent=phase.phase;list.appendChild(ph);
+    phase.items.forEach(ex=>{
+      const idx=exIdx++;
+      setStates.push(new Array(ex.sets).fill(false));
+      weightData.push(new Array(ex.sets).fill(''));
+      totalSets+=ex.sets;
+      const row=document.createElement('div');
+      row.className='ex-row';row.id=`er-${idx}`;
+      let setsHtml='';
+      for(let s=0;s<ex.sets;s++){
+        const savedW=saved[`${idx}-${s}`]||'';
+        const wField=!ex.noW
+          ?`<div class="weight-wrap"><input class="weight-input" type="number" inputmode="decimal" placeholder="ק״ג" value="${savedW}" id="wi-${idx}-${s}" onchange="saveW(${idx},${s},this.value)"/><span class="weight-unit">ק״ג</span></div>`
+          :`<div class="spacer"></div>`;
+        setsHtml+=`<div class="set-line">
+          <span class="set-lbl">סט ${s+1}</span>
+          ${wField}
+          <button class="set-check${s===0?' next':''}" id="sc-${idx}-${s}" onclick="toggleSet(${idx},${s},'${ex.he.replace(/'/g,"\\'")}')">
+            ${s+1}
+          </button></div>`;
+        if(savedW) weightData[idx][s]=savedW;
+      }
+      row.innerHTML=`<div class="ex-he">${ex.he}</div>
+        <div class="ex-en">${ex.en}</div>
+        <div class="ex-detail">${ex.sets} סטים × ${ex.reps}</div>
+        ${ex.note?`<div class="ex-note">${ex.note}</div>`:''}
+        <div class="sets-area">${setsHtml}</div>`;
+      list.appendChild(row);
+    });
+  });
+  updateProg();
+  showScreen('workout');
+}
+
+function saveW(exIdx,sIdx,val){
+  weightData[exIdx][sIdx]=val;
+  const saved=LS.get('weights_'+curWorkout)||{};
+  saved[`${exIdx}-${sIdx}`]=val;
+  LS.set('weights_'+curWorkout,saved);
+}
+
+function toggleSet(exIdx,sIdx,exName){
+  const was=setStates[exIdx][sIdx];
+  setStates[exIdx][sIdx]=!was;
+  const btn=document.getElementById(`sc-${exIdx}-${sIdx}`);
+  if(!was){
+    doneSets++;
+    btn.classList.add('done');btn.classList.remove('next');
+    btn.textContent='✓';
+    const nb=document.getElementById(`sc-${exIdx}-${sIdx+1}`);
+    if(nb){nb.classList.add('next');}
+    if(setStates[exIdx].every(Boolean)) document.getElementById(`er-${exIdx}`).classList.add('done-all');
+    startTimer(exName,sIdx,exIdx);
+  } else {
+    doneSets--;
+    btn.classList.remove('done');btn.textContent=sIdx+1;
+    const nb=document.getElementById(`sc-${exIdx}-${sIdx+1}`);
+    if(nb)nb.classList.remove('next');
+    document.getElementById(`er-${exIdx}`).classList.remove('done-all');
+    stopTimer();
+  }
+  updateProg();
+}
+
+function startTimer(exName,sIdx,exIdx){
+  stopTimer();
+  timerTot=restSec;timerRem=restSec;
+  const allDone=setStates[exIdx].every(Boolean);
+  const nextLabel=allDone?'תרגיל הבא':`סט ${sIdx+2} מתוך ${setStates[exIdx].length}`;
+  document.getElementById('t-ex-name').textContent=exName;
+  document.getElementById('t-next').textContent='הכנה ל'+nextLabel;
+  document.getElementById('timer-num').textContent=timerRem;
+  renderArc();
+  document.getElementById('timer-overlay').classList.add('show');
+  timerIv=setInterval(()=>{
+    timerRem--;
+    document.getElementById('timer-num').textContent=timerRem;
+    renderArc();
+    if(timerRem<=0) skipTimer();
+  },1000);
+}
+
+function renderArc(){
+  const circ=2*Math.PI*88;
+  const pct=timerTot>0?timerRem/timerTot:0;
+  const arc=document.getElementById('timer-arc');
+  arc.style.strokeDashoffset=circ*(1-pct);
+  arc.style.stroke=timerRem<=5?'#f0a040':'#4fc3a1';
+}
+
+function addTime(s){
+  timerRem=timerRem+s;timerTot=Math.max(timerTot,timerRem);
+  document.getElementById('timer-num').textContent=timerRem;renderArc();
+}
+
+function skipTimer(){
+  if(timerIv){clearInterval(timerIv);timerIv=null;}
+  document.getElementById('timer-overlay').classList.remove('show');
+}
+function stopTimer(){skipTimer();}
+
+function updateProg(){
+  const pct=totalSets>0?Math.round((doneSets/totalSets)*100):0;
+  document.getElementById('pbar').style.width=pct+'%';
+  document.getElementById('w-pct').textContent=pct+'%';
+  document.getElementById('prog-txt').textContent=`${doneSets} מתוך ${totalSets} סטים הושלמו`;
+}
+
+function finishWorkout(){
+  stopTimer();
+  const mins=Math.max(1,Math.round((Date.now()-startTime)/60000));
+  const completedEx=setStates.filter(s=>s.every(Boolean)).length;
+  const hist=LS.get('history')||[];
+  hist.push({key:curWorkout,date:new Intl.DateTimeFormat('he-IL',{day:'numeric',month:'short'}).format(new Date()),sets:doneSets,mins});
+  if(hist.length>30) hist.splice(0,hist.length-30);
+  LS.set('history',hist);
+  document.getElementById('c-msg').textContent=`${WORKOUTS[curWorkout].name.split('–')[0].trim()} הושלם בהצלחה`;
+  document.getElementById('c-stats').innerHTML=`
+    <div class="cstat"><div class="cstat-val">${doneSets}</div><div class="cstat-lbl">סטים הושלמו</div></div>
+    <div class="cstat"><div class="cstat-val">${mins}</div><div class="cstat-lbl">דקות</div></div>
+    <div class="cstat"><div class="cstat-val">${completedEx}</div><div class="cstat-lbl">תרגילים שלמים</div></div>
+    <div class="cstat"><div class="cstat-val">${setStates.length-completedEx}</div><div class="cstat-lbl">תרגילים חלקיים</div></div>`;
+  showScreen('complete');
+}
+
+function goHome(){stopTimer();curWorkout=null;buildHome();showScreen('home');}
+
+function showScreen(n){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+n).classList.add('active');
+}
+
+buildHome();
+</script>
+</body>
+</html>
